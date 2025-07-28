@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Calendar.Domain.Model
+{
+    public class EventTask
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Attendees { get; set; } // comma-separated
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public bool IsTeamsMeeting { get; set; }
+        public string Description { get; set; }
+    }
+}

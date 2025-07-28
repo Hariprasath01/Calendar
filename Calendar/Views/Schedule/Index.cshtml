@@ -1,0 +1,129 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Team Calendar</title>
+
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- FullCalendar Global Build -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+</head>
+<body>
+    <div id="calendar" style="max-width: 1000px; margin: auto; padding: 20px;"></div>
+
+    <div id="flyoutForm" style="display:none; position:fixed; right:20px; top:50px; background:#fff; border:1px solid #ccc; padding:15px; z-index:9999;">
+        <form onsubmit="submitTask(event)">
+            <label>Title:</label>
+            <input type="text" id="eventTitle" required><br><br>
+
+            <label>Date:</label>
+            <input type="date" id="eventDate" name="Start" required><br><br>
+
+            <label>Start Time:</label>
+            <input type="time" id="eventTime" required><br><br>
+
+            <label>End Time (optional):</label>
+            <input type="time" id="eventEndTime"><br><br>
+
+            <label>Address:</label>
+            <input type="text" id="eventLocation" placeholder="Enter address (e.g. Coimbatore)" oninput="suggestAddress()" autocomplete="off"><br>
+            <ul id="addressSuggestions" style="list-style:none; padding:0;"></ul><br>
+
+            <label>Description:</label>
+            <textarea id="eventDescription" placeholder="Enter description..."></textarea><br><br>
+            <button type="submit">Save</button>
+            <button type="button" onclick="closeFlyout()">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Flyout Modal -->
+    <div id="scheduleFlyout" class="flyout hidden">
+        <form id="taskForm">
+            <h3>New Event</h3>
+            <input type="text" name="Title" placeholder="Add a title" required />
+
+            <label>Invite Attendees</label>
+            <input type="text" name="Attendees" placeholder="Emails (comma-separated)" />
+
+            <label>Start Time</label>
+            <input type="datetime-local" name="StartTime" required />
+
+            <label>End Time</label>
+            <input type="datetime-local" name="EndTime" required />
+
+            <label>Teams Meeting</label>
+            <input type="checkbox" name="IsTeamsMeeting" />
+
+            <label>Description</label>
+            <textarea name="Description" placeholder="Type / to insert files and more..."></textarea>
+
+            <button type="submit">Save</button>
+            <button type="button" onclick="closeFlyout()">Cancel</button>
+        </form>
+    </div>
+
+    <style>
+        .flyout {
+            position: fixed;
+            top: 10%;
+            left: 30%;
+            width: 40%;
+            background: white;
+            border: 2px solid #ccc;
+            box-shadow: 0 0 10px #999;
+            z-index: 9999;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .flyout.hidden {
+            display: none;
+        }
+
+        .flyout.visible {
+            display: block;
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: #fff;
+            padding: 20px;
+            z-index: 99999;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 10px #aaa;
+        }
+
+    </style>
+
+    <div id="loadingSpinner" style="
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(255, 255, 255, 0.7);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+">
+        @* <img src="Images/calendar.gif" alt="Loading..." width="80" height="80" /> *@
+
+    </div>
+    @* <script src="~/js/site.js"></script> *@
+    <!-- Site JS (correct path) -->
+ 
+        <script src="~/js/site.js"></script>
+        <script src="~/js/updateEventTime.js"></script>
+    
+</body>
+</html>

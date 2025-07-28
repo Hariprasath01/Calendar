@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36202.13 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calendar", "Calendar\Calendar.csproj", "{6B190153-33F4-4AF8-97DA-8844B30F2D7B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calendar.Domain", "Calendar.Domain\Calendar.Domain.csproj", "{BF24C266-34AD-4713-8B32-A1DBA91375C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calendar.Service", "Calendar.Service\Calendar.Service.csproj", "{2CC0DDF3-AB14-4FD2-83A7-776949A8BB6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calendar.DataAccess", "Calendar.DataAccess\Calendar.DataAccess.csproj", "{D8B0A865-D0A2-42C3-ACD4-8AFABC47F1D5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6B190153-33F4-4AF8-97DA-8844B30F2D7B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B190153-33F4-4AF8-97DA-8844B30F2D7B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B190153-33F4-4AF8-97DA-8844B30F2D7B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B190153-33F4-4AF8-97DA-8844B30F2D7B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF24C266-34AD-4713-8B32-A1DBA91375C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF24C266-34AD-4713-8B32-A1DBA91375C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF24C266-34AD-4713-8B32-A1DBA91375C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF24C266-34AD-4713-8B32-A1DBA91375C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CC0DDF3-AB14-4FD2-83A7-776949A8BB6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CC0DDF3-AB14-4FD2-83A7-776949A8BB6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CC0DDF3-AB14-4FD2-83A7-776949A8BB6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CC0DDF3-AB14-4FD2-83A7-776949A8BB6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D8B0A865-D0A2-42C3-ACD4-8AFABC47F1D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8B0A865-D0A2-42C3-ACD4-8AFABC47F1D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8B0A865-D0A2-42C3-ACD4-8AFABC47F1D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8B0A865-D0A2-42C3-ACD4-8AFABC47F1D5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {29C25E6C-D339-472E-9F61-58F4F6F8AFF9}
+	EndGlobalSection
+EndGlobal
