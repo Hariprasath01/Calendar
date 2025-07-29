@@ -416,6 +416,62 @@
 //        alert("Right-clicked task: " + taskId);
 //    }
 //});
+function showEventPreviewCard(data) {
+    currentEventId = data.id;
+
+    const preview = document.getElementById("eventPreviewCard");
+    if (!preview) return;
+    document.getElementById("previewTitle").textContent = data.title;
+    document.getElementById("previewDesc").textContent = data.description;
+    document.getElementById("previewLoc").textContent = data.location;
+    document.getElementById("previewStart").textContent = data.start;
+    document.getElementById("previewEnd").textContent = data.end || "N/A";
+    document.getElementById("previewDay").textContent = data.day;
+
+    document.getElementById("eventPreviewCard").style.display = "block";
+}
+function closePreviewCard() {
+    document.getElementById("eventPreviewCard").style.display = "none";
+}
+function deleteEventFromPreview() {
+    if (!currentEventId) return;
+
+    if (confirm("Are you sure you want to delete this event?")) {
+        showSpinner();
+
+        fetch(`/Task/Delete/${currentEventId}`, {
+            method: 'DELETE'
+        })
+            .then(async res => {
+                if (!res.ok) {
+                    const errorBody = await res.text();
+                    throw new Error(errorBody || "Delete failed");
+                }
+
+                if (window.myCalendar) {
+                    window.myCalendar.refetchEvents();
+                }
+
+                // Safe call
+                if (typeof closeEventPreview === 'function') {
+                    closeEventPreview();
+                } else {
+                    console.warn("closeEventPreview() not found");
+                }
+            })
+            .catch(err => {
+                console.error("Caught Error:", err);
+                alert("Failed to delete event.");
+            })
+            .finally(() => {
+                hideSpinner();
+            });
+    }
+}
+
+
+
+
 
 let selectedCalendarDay = null;
 
@@ -449,37 +505,68 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
+        themeSystem: 'bootstrap5', // Modern theme
+
         initialView: 'timeGridWeek',
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
             right: 'timeGridWeek,timeGridDay'
         },
+
         selectable: true,
         editable: true,
         selectMirror: true,
+        nowIndicator: true, // Shows red line for current time
+        allDaySlot: false,
 
         eventClick: function (info) {
-            if (confirm(`Do you want to delete this task?\n"${info.event.title}"`)) {
-                const eventId = info.event.id;
-                showSpinner();
-                fetch(`/Task/Delete/${eventId}`, {
-                    method: 'DELETE'
+            // Fetch event details from server
+            const eventId = info.event.id;
+
+            fetch(`/Calendar/GetEventDetails?id=${eventId}`)
+                .then(res => {
+                    if (!res.ok) throw new Error("Event not found");
+                    return res.json();
                 })
-                    .then(response => {
-                        if (!response.ok) throw new Error('Failed to delete task');
-                        info.event.remove();
-                        alert("Task deleted successfully.");
-                    })
-                    .catch(err => {
-                        console.error(err);
-                        alert("Failed to delete task from database.");
-                    })
-                    .finally(() => {
-                        hideSpinner();
-                    });
-            }
+                .then(data => {
+                    showEventPreviewCard(data); // Show in a styled popup/card
+                })
+                .catch(err => {
+                    console.error("Failed to fetch event:", err);
+                    alert("Could not load event details.");
+                });
         },
+
+
+        eventDidMount: function (info) {
+       
+            // 🖱️ Right-click = delete
+            info.el.addEventListener("contextmenu", function (e) {
+                e.preventDefault();
+
+                if (confirm(`Do you want to delete this task?\n"${info.event.title}"`)) {
+                    const eventId = info.event.id;
+                    showSpinner();
+                    fetch(`/Task/Delete/${eventId}`, {
+                        method: 'DELETE'
+                    })
+                        .then(response => {
+                            if (!response.ok) throw new Error('Failed to delete task');
+                            info.event.remove();
+                            alert("Task deleted successfully.");
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            alert("Failed to delete task.");
+                        })
+                        .finally(() => {
+                            hideSpinner();
+                        });
+                }
+            });
+        },
+
 
         dateClick: function (info) {
             // Handle single and double click separately
@@ -714,6 +801,76 @@ function showFlyoutForm(dateStr) {
     document.getElementById('eventDate').value = dateStr.substring(0, 10); // yyyy-mm-dd
     flyout.style.display = 'block';
 }
+
+let currentEventId = null;
+
+function editEventFromPreview() {
+    // Fill the edit form with preview data
+    document.getElementById('editEventId').value = currentEventId;
+    document.getElementById('editTitle').value = document.getElementById('previewTitle').innerText;
+    document.getElementById('editDescription').value = document.getElementById('previewDesc').innerText;
+    document.getElementById('editLocation').value = document.getElementById('previewLoc').innerText;
+
+    // Convert preview date text to datetime-local format
+    const startText = document.getElementById('previewStart').innerText;
+    const endText = document.getElementById('previewEnd').innerText;
+
+    document.getElementById('editStart').value = formatDateForInput(startText);
+    document.getElementById('editEnd').value = formatDateForInput(endText);
+
+    // Show the edit form
+    document.getElementById('editFlyoutForm').style.display = 'block';
+}
+
+function formatDateForInput(dateStr) {
+    // Convert "28 July 2025 19:00" → "2025-07-28T19:00"
+    const date = new Date(dateStr);
+    return date.toISOString().slice(0, 16);
+}
+
+function closeEditFlyout() {
+    document.getElementById('editFlyoutForm').style.display = 'none';
+}
+
+async function submitEventEdit(e) {
+    e.preventDefault();
+
+    const eventId = document.getElementById('editEventId').value;
+    const updatedEvent = {
+        Id: eventId,
+        Title: document.getElementById('editTitle').value,
+        Description: document.getElementById('editDescription').value,
+        Location: document.getElementById('editLocation').value,
+        StartTime: document.getElementById('editStart').value,
+        EndTime: document.getElementById('editEnd').value
+    };
+
+    showSpinner();
+    try {
+        const response = await fetch(`/Calendar/UpdateEvent/${eventId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedEvent)
+        });
+
+        if (!response.ok) throw new Error("Update failed");
+
+        // Refresh calendar and close forms
+        if (window.myCalendar) {
+            window.myCalendar.refetchEvents();
+        }
+
+        closePreviewCard();
+        closeEditFlyout();
+        alert("Event updated successfully.");
+    } catch (err) {
+        console.error(err);
+        alert("Failed to update event.");
+    } finally {
+        hideSpinner();
+    }
+}
+
 
 function openScheduleFlyout(dateStr) {
     // Large double-click flyout logic

@@ -30,6 +30,43 @@ namespace Calendar.Controllers
         //    await _context.SaveChangesAsync();
         //    return Ok();
         //}
+        [HttpPut]
+        [Route("Calendar/UpdateEvent/{id}")]
+        public async Task<IActionResult> UpdateEvent(int id, [FromBody] Event updatedEvent)
+        {
+            var evt = await _context.Events.FindAsync(id);
+            if (evt == null) return NotFound(new { message = "Event not found" });
+
+            evt.Title = updatedEvent.Title;
+            evt.Description = updatedEvent.Description;
+            evt.Location = updatedEvent.Location;
+            evt.StartTime = updatedEvent.StartTime;
+            evt.EndTime = updatedEvent.EndTime;
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Event updated successfully" });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetEventDetails(int id)
+        {
+            var evt = await _context.Events.FindAsync(id);
+            if (evt == null)
+            {
+                return NotFound();
+            }
+
+            return Json(new
+            {
+                id = evt.Id,
+                title = evt.Title,
+                description = evt.Description,
+                location = evt.Location,
+                start = evt.StartTime.ToString("f"),  // full datetime
+                end = evt.EndTime?.ToString("f"),
+                day = evt.Day
+            });
+        }
 
         [HttpPost]
         public async Task<IActionResult> UpdateEventTime([FromBody] UpdateEventDto model)
@@ -58,6 +95,7 @@ namespace Calendar.Controllers
             }
             catch (Exception ex)
             {
+                
                 // Optional: Log error
                 return BadRequest("Invalid date format: " + ex.Message);
             }

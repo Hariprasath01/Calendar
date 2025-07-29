@@ -15,34 +15,55 @@
 
     <!-- FullCalendar Global Build -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
 </head>
 <body>
     <div id="calendar" style="max-width: 1000px; margin: auto; padding: 20px;"></div>
 
-    <div id="flyoutForm" style="display:none; position:fixed; right:20px; top:50px; background:#fff; border:1px solid #ccc; padding:15px; z-index:9999;">
-        <form onsubmit="submitTask(event)">
-            <label>Title:</label>
-            <input type="text" id="eventTitle" required><br><br>
+    <div id="flyoutForm" class="teams-flyout" style="
+    position: absolute;
+    display: none;
+    padding: 15px;
+    background-color: white;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    border-radius: 10px;
+    z-index: 10000;
+    width: 300px;
+">
+        <div class="flyout-arrow"></div>
+        <form onsubmit="submitTask(event)" class="flyout-content">
+            <div class="flyout-header">
+                <h2>New Event</h2>
+                <button type="button" class="discard-btn" onclick="closeFlyout()">🗑 Discard</button>
+            </div>
 
-            <label>Date:</label>
-            <input type="date" id="eventDate" name="Start" required><br><br>
+            <label>Title</label>
+            <input type="text" id="eventTitle" required>
 
-            <label>Start Time:</label>
-            <input type="time" id="eventTime" required><br><br>
+            <label>Date</label>
+            <input type="date" id="eventDate" name="Start" required>
 
-            <label>End Time (optional):</label>
-            <input type="time" id="eventEndTime"><br><br>
+            <label>Start Time</label>
+            <input type="time" id="eventTime" required>
 
-            <label>Address:</label>
-            <input type="text" id="eventLocation" placeholder="Enter address (e.g. Coimbatore)" oninput="suggestAddress()" autocomplete="off"><br>
-            <ul id="addressSuggestions" style="list-style:none; padding:0;"></ul><br>
+            <label>End Time</label>
+            <input type="time" id="eventEndTime">
 
-            <label>Description:</label>
-            <textarea id="eventDescription" placeholder="Enter description..."></textarea><br><br>
-            <button type="submit">Save</button>
-            <button type="button" onclick="closeFlyout()">Cancel</button>
+            <label>Location</label>
+            <input type="text" id="eventLocation" placeholder="Enter address..." oninput="suggestAddress()" autocomplete="off">
+            <ul id="addressSuggestions"></ul>
+
+            <label>Description</label>
+            <textarea id="eventDescription" placeholder="Enter description..."></textarea>
+
+            <div class="flyout-actions">
+                <button type="submit" class="save-btn">💾 Save</button>
+                <button type="button" onclick="closeFlyout()" class="cancel-btn">Cancel</button>
+            </div>
         </form>
     </div>
+
 
     <!-- Flyout Modal -->
     <div id="scheduleFlyout" class="flyout hidden">
@@ -69,6 +90,69 @@
             <button type="button" onclick="closeFlyout()">Cancel</button>
         </form>
     </div>
+
+    <div id="eventPreviewCard" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%);
+    background:#fff; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.2); border-radius:12px; z-index:9999; width:360px;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+        <div style="border-bottom:1px solid #e0e0e0; padding-bottom:10px; margin-bottom:15px;">
+            <h2 id="previewTitle" style="margin:0; font-size:20px; color:#2b2b2b;"></h2>
+        </div>
+
+        <div style="font-size:14px; color:#444;">
+            <p><strong>Description:</strong> <span id="previewDesc"></span></p>
+            <p><strong>Location:</strong> <span id="previewLoc"></span></p>
+            <p><strong>Start:</strong> <span id="previewStart"></span></p>
+            <p><strong>End:</strong> <span id="previewEnd"></span></p>
+            <p><strong>Day:</strong> <span id="previewDay"></span></p>
+        </div>
+
+        <div style="margin-top:20px; display:flex; justify-content:space-between;">
+            <button onclick="editEventFromPreview()" style="background:#4a6cf7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:14px;">
+                ✏ Edit
+            </button>
+            <button onclick="deleteEventFromPreview()" style="background:#d92c2c; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:14px;">
+                🗑 Delete
+            </button>
+            <button onclick="closePreviewCard()" style="background:#f3f3f3; color:#333; border:1px solid #ccc; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:14px;">
+                ✖ Close
+            </button>
+        </div>
+    </div>
+
+    <div id="editFlyoutForm" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%);
+    background:white; border-radius:12px; padding:20px; width:360px; box-shadow:0 4px 20px rgba(0,0,0,0.2); z-index:10000;
+    font-family:'Segoe UI', Tahoma, sans-serif;">
+
+        <h3 style="margin-top:0;">Edit Event</h3>
+
+        <form id="editEventForm" onsubmit="submitEventEdit(event)">
+            <input type="hidden" id="editEventId">
+
+            <label>Title:</label>
+            <input type="text" id="editTitle" class="form-control" required><br>
+
+            <label>Description:</label>
+            <textarea id="editDescription" class="form-control"></textarea><br>
+
+            <label>Location:</label>
+            <input type="text" id="editLocation" class="form-control"><br>
+
+            <label>Start:</label>
+            <input type="datetime-local" id="editStart" class="form-control" required><br>
+
+            <label>End:</label>
+            <input type="datetime-local" id="editEnd" class="form-control"><br><br>
+
+            <button type="submit" style="background:#4a6cf7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer;">
+                💾 Save Changes
+            </button>
+            <button type="button" onclick="closeEditFlyout()" style="background:#f3f3f3; color:#333; border:1px solid #ccc; padding:8px 16px; border-radius:6px; cursor:pointer;">
+                ✖ Cancel
+            </button>
+        </form>
+    </div>
+
 
     <style>
         .flyout {
@@ -116,14 +200,14 @@
     justify-content: center;
     align-items: center;
 ">
-        @* <img src="Images/calendar.gif" alt="Loading..." width="80" height="80" /> *@
+        <img src="Images/calendar.gif" alt="Loading..." width="80" height="80" />
 
     </div>
     @* <script src="~/js/site.js"></script> *@
     <!-- Site JS (correct path) -->
- 
-        <script src="~/js/site.js"></script>
-        <script src="~/js/updateEventTime.js"></script>
+
+    <script src="~/js/site.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/updateEventTime.js"></script>
     
 </body>
 </html>
