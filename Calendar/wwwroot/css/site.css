@@ -303,3 +303,104 @@ ul#addressSuggestions {
         box-shadow: 0 3px 8px rgba(0,0,0,0.2);
     }
 
+
+
+.settings-container {
+    position: relative;
+    display: inline-block;
+}
+
+.settings-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 25px;
+    background-color: #fff;
+    padding: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 100;
+    min-width: 150px;
+}
+
+    .settings-menu label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+    .settings-menu button {
+        padding: 5px 10px;
+        background-color: #008CBA;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+/* Dark Mode */
+body.dark-mode {
+    background-color: #121212;
+    color: #f5f5f5;
+}
+
+    body.dark-mode .fc {
+        background-color: #1e1e1e;
+        color: #fff;
+    }
+
+    body.dark-mode .settings-menu {
+        background-color: #2a2a2a;
+        color: #f5f5f5;
+    }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f3f4f6; /* light grey background */
+}
+
+.calendar-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.calendar-header {
+    background: linear-gradient(90deg, #4f46e5, #7c3aed); /* Indigo to violet */
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .calendar-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+    }
+
+    .calendar-header .ri-calendar-2-line {
+        font-size: 28px;
+    }
+
+#calendar {
+    padding: 30px;
+}
+
+@media (max-width: 768px) {
+    .calendar-header h1 {
+        font-size: 18px;
+    }
+
+    #calendar {
+        padding: 15px;
+    }
+}

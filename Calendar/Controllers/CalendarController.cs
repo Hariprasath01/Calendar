@@ -30,6 +30,31 @@ namespace Calendar.Controllers
         //    await _context.SaveChangesAsync();
         //    return Ok();
         //}
+
+        [HttpGet]
+        [Route("Calendar/BackupEvents")]
+        public async Task<IActionResult> BackupEvents()
+        {
+            var events = await _context.Events.ToListAsync();
+
+            if (!events.Any())
+                return NotFound("No events found to backup.");
+
+            // Create backup text
+            var backupLines = events.Select(e =>
+                $"ID: {e.Id}, Title: {e.Title}, Desc: {e.Description}, " +
+                $"Location: {e.Location}, Start: {e.StartTime}, End: {e.EndTime}, Day: {e.Day}"
+            );
+
+            var backupText = string.Join(Environment.NewLine, backupLines);
+
+            // Convert to bytes for download
+            var bytes = System.Text.Encoding.UTF8.GetBytes(backupText);
+            var fileName = $"EventsBackup_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
+
+            return File(bytes, "text/plain", fileName);
+        }
+
         [HttpPut]
         [Route("Calendar/UpdateEvent/{id}")]
         public async Task<IActionResult> UpdateEvent(int id, [FromBody] Event updatedEvent)

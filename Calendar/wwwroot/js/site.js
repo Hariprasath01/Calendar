@@ -509,11 +509,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         initialView: 'timeGridWeek',
         headerToolbar: {
-            left: 'prev,next today',
+            left: 'prev,next',
             center: 'title',
-            right: 'timeGridWeek,timeGridDay'
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
         },
-
+        buttonText: {
+            today: 'today',
+            month: 'month',  // ✅ Label for the month button
+            week: 'week',
+            day: 'day'
+        },
         selectable: true,
         editable: true,
         selectMirror: true,
@@ -540,7 +545,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
         eventDidMount: function (info) {
-       
+            const now = new Date(); // Current time
+            const start = new Date(info.event.start);
+            const end = info.event.end ? new Date(info.event.end) : null;
+
+            // ✅ If current time is between start and end
+            if (end && now >= start && now <= end) {
+                info.el.style.backgroundColor = "#e74c3c"; // Red background
+                info.el.style.borderColor = "#c0392b";     // Darker border
+                info.el.style.color = "#fff";              // White text for visibility
+                info.el.style.fontWeight = "bold";
+            }
+
+            // ✅ If event has started but no end time (still ongoing)
+            if (!end && now >= start) {
+                info.el.style.backgroundColor = "#e74c3c";
+                info.el.style.color = "#fff";
+            }
             // 🖱️ Right-click = delete
             info.el.addEventListener("contextmenu", function (e) {
                 e.preventDefault();
@@ -831,7 +852,7 @@ function formatDateForInput(dateStr) {
 function closeEditFlyout() {
     document.getElementById('editFlyoutForm').style.display = 'none';
 }
-
+//Edit Function
 async function submitEventEdit(e) {
     e.preventDefault();
 
@@ -924,6 +945,32 @@ function closeFlyout() {
 //            location.reload(); // or calendar.refetchEvents()
 //        });
 //});
+
+function autoBackupEvents() {
+    fetch('/Calendar/BackupEvents')
+        .then(response => {
+            if (!response.ok) throw new Error("No events found");
+            return response.blob(); // Get file as blob
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "EventsBackup.txt";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            console.log("✅ Backup downloaded successfully.");
+        })
+        .catch(err => {
+            console.error("Backup failed:", err);
+            alert("No events found to backup.");
+        });
+}
+
+// 🔹 Automatically backup every 5 minutes
+//setInterval(autoBackupEvents, 5 * 60 * 1000);
 
 function suggestAddress() {
     const query = document.getElementById("eventLocation").value;
@@ -1023,5 +1070,62 @@ function submitTask(event) {
             hideSpinner();
         });
 }
+
+//new one
+
+
+
+    const settingsIcon = document.querySelector('.settings-icon');
+
+    const settingsMenu = document.getElementById('settingsMenu');
+
+    const darkModeToggle = document.getElementById('darkModeToggle');
+
+    const backupBtn = document.getElementById('backupBtn');
+
+      // Toggle settings dropdown
+
+      settingsIcon.addEventListener('click', () => {
+
+        settingsMenu.style.display = settingsMenu.style.display === 'block' ? 'none' : 'block';
+
+      });
+
+    // Dark Mode toggle
+
+    darkModeToggle.addEventListener('change', function () {
+
+        document.body.classList.toggle('dark-mode', this.checked);
+
+      });
+
+    // Simulate Auto Backup
+
+    //backupBtn.addEventListener('click', function () {
+
+    //    alert('Auto backup started...');
+
+    //      setTimeout(() => {
+
+    //    alert('Backup completed successfully!');
+
+    //      }, 2000); // simulate backup delay
+
+    //  });
+
+    // Close menu when clicked outside
+
+    document.addEventListener('click', function (event) {
+
+          if (!event.target.closest('.settings-container')) {
+
+        settingsMenu.style.display = 'none';
+
+          }
+
+      });
+
+
+
 
 
